@@ -3,6 +3,7 @@ SnapHire — Photographer Booking Management (Frontend Only)
 """
 
 import streamlit as st
+import datetime
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -55,14 +56,14 @@ else:
         emoji = STATUS_EMOJI.get(b["status"], "⚪")
         with st.container(border=True):
             c1, c2, c3, c4 = st.columns([2, 2, 2, 1])
+            try:
+                _d = datetime.datetime.strptime(b["date"], "%Y-%m-%d").strftime("%B %d, %Y")
+            except Exception:
+                _d = b["date"]
             c1.markdown(f"**{b['booking_ref']}**  \n👤 {b['customer_name']}")
-            c2.markdown(f"📅 {b['date']}  \n🕐 {b['time']}")
+            c2.markdown(f"📅 {_d}  \n🕐 {b['time']}")
             c3.markdown(f"🎯 {b['service']} ({b['duration']})  \n📍 {b['location']}")
-            c4.markdown(
-                f"{emoji} **{b['status'].title()}**  \n"
-                f"💵 ${int(b['total'])}  \n"
-                f"Net: ${int(b['net_payout'])}"
-            )
+            c4.markdown(f"{emoji} **{b['status'].title()}**")
 
             if b.get("notes"):
                 with st.expander("Notes"):

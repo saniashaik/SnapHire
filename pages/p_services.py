@@ -103,7 +103,7 @@ for b in bookings:
         svc_stats[svc] = {"bookings": 0, "revenue": 0.0}
     svc_stats[svc]["bookings"] += 1
     if b["status"] == "completed":
-        svc_stats[svc]["revenue"] += b["net_payout"]
+        svc_stats[svc]["revenue"] += float(b["net_payout"])
 
 if svc_stats:
     for name, stats in svc_stats.items():

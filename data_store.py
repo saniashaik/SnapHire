@@ -28,7 +28,7 @@ SEED_PHOTOGRAPHERS = [
         "avg_rating": 4.9,
         "total_reviews": 127,
         "completed_sessions": 312,
-        "joined": "Jan 2020",
+        "joined": "January 2020",
         "specialties": ["Wedding Photography", "Portrait Photography"],
         "services": [
             {"id": 101, "name": "Wedding Full Day", "duration": "10 hours", "price": 2500, "description": "Full wedding day coverage with edited gallery", "active": True},
@@ -44,9 +44,9 @@ SEED_PHOTOGRAPHERS = [
             "https://picsum.photos/seed/alex6/400/300",
         ],
         "reviews": [
-            {"reviewer": "John Demo",  "rating": 5, "date": "Mar 15, 2025", "text": "Alex was absolutely incredible. Our wedding photos exceeded every expectation!"},
-            {"reviewer": "Emily Smith","rating": 5, "date": "Feb 10, 2025", "text": "Professional, creative, and so easy to work with. Highly recommend!"},
-            {"reviewer": "Chris K.",   "rating": 4, "date": "Jan 22, 2025", "text": "Great results and quick turnaround. Will book again."},
+            {"reviewer": "John Demo",  "rating": 5, "date": "March 15, 2025", "text": "Alex was absolutely incredible. Our wedding photos exceeded every expectation!"},
+            {"reviewer": "Emily Smith","rating": 5, "date": "February 10, 2025", "text": "Professional, creative, and so easy to work with. Highly recommend!"},
+            {"reviewer": "Chris K.",   "rating": 4, "date": "January 22, 2025", "text": "Great results and quick turnaround. Will book again."},
         ],
     },
     {
@@ -65,7 +65,7 @@ SEED_PHOTOGRAPHERS = [
         "avg_rating": 4.8,
         "total_reviews": 89,
         "completed_sessions": 201,
-        "joined": "Mar 2019",
+        "joined": "March 2019",
         "specialties": ["Commercial Photography", "Fashion Photography"],
         "services": [
             {"id": 201, "name": "Brand Shoot",    "duration": "4 hours", "price": 1400, "description": "Full brand identity photography session", "active": True},
@@ -78,8 +78,8 @@ SEED_PHOTOGRAPHERS = [
             "https://picsum.photos/seed/maria3/400/300",
         ],
         "reviews": [
-            {"reviewer": "John Demo",  "rating": 5, "date": "Apr 01, 2025", "text": "Maria's eye for detail is unmatched. Our product shots look stunning."},
-            {"reviewer": "Emily Smith","rating": 4, "date": "Mar 12, 2025", "text": "Very professional and efficient. Great work!"},
+            {"reviewer": "John Demo",  "rating": 5, "date": "April 01, 2025", "text": "Maria's eye for detail is unmatched. Our product shots look stunning."},
+            {"reviewer": "Emily Smith","rating": 4, "date": "March 12, 2025", "text": "Very professional and efficient. Great work!"},
         ],
     },
     {
@@ -98,7 +98,7 @@ SEED_PHOTOGRAPHERS = [
         "avg_rating": 4.6,
         "total_reviews": 54,
         "completed_sessions": 143,
-        "joined": "Jun 2021",
+        "joined": "June 2021",
         "specialties": ["Sports Photography", "Event Photography"],
         "services": [
             {"id": 301, "name": "Sports Event Coverage", "duration": "4 hours", "price": 800, "description": "Game or tournament coverage", "active": True},
@@ -111,7 +111,7 @@ SEED_PHOTOGRAPHERS = [
             "https://picsum.photos/seed/james4/400/300",
         ],
         "reviews": [
-            {"reviewer": "John Demo", "rating": 5, "date": "Feb 28, 2025", "text": "Got incredible shots of my son's basketball tournament!"},
+            {"reviewer": "John Demo", "rating": 5, "date": "February 28, 2025", "text": "Got incredible shots of my son's basketball tournament!"},
         ],
     },
     {
@@ -130,7 +130,7 @@ SEED_PHOTOGRAPHERS = [
         "avg_rating": 4.7,
         "total_reviews": 72,
         "completed_sessions": 189,
-        "joined": "Sep 2020",
+        "joined": "September 2020",
         "specialties": ["Newborn Photography", "Portrait Photography"],
         "services": [
             {"id": 401, "name": "Newborn Session", "duration": "3 hours", "price": 540, "description": "Safe, gentle newborn studio session", "active": True},
@@ -141,7 +141,7 @@ SEED_PHOTOGRAPHERS = [
             "https://picsum.photos/seed/sofia2/400/300",
         ],
         "reviews": [
-            {"reviewer": "Emily Smith", "rating": 5, "date": "Jan 05, 2025", "text": "Sofia was so patient and gentle with our newborn. Photos are absolutely beautiful!"},
+            {"reviewer": "Emily Smith", "rating": 5, "date": "January 05, 2025", "text": "Sofia was so patient and gentle with our newborn. Photos are absolutely beautiful!"},
         ],
     },
     {
@@ -160,7 +160,7 @@ SEED_PHOTOGRAPHERS = [
         "avg_rating": 4.9,
         "total_reviews": 103,
         "completed_sessions": 267,
-        "joined": "Nov 2018",
+        "joined": "November 2018",
         "specialties": ["Real Estate Photography", "Landscape Photography", "Aerial Photography"],
         "services": [
             {"id": 501, "name": "Real Estate Shoot", "duration": "2 hours", "price": 440, "description": "Interior and exterior property photos", "active": True},
@@ -174,8 +174,8 @@ SEED_PHOTOGRAPHERS = [
             "https://picsum.photos/seed/liam4/400/300",
         ],
         "reviews": [
-            {"reviewer": "John Demo",  "rating": 5, "date": "Apr 08, 2025", "text": "Liam's real estate photos helped us sell our house in 3 days!"},
-            {"reviewer": "Emily Smith","rating": 5, "date": "Mar 25, 2025", "text": "Drone shots are breathtaking. Couldn't be happier."},
+            {"reviewer": "John Demo",  "rating": 5, "date": "April 08, 2025", "text": "Liam's real estate photos helped us sell our house in 3 days!"},
+            {"reviewer": "Emily Smith","rating": 5, "date": "March 25, 2025", "text": "Drone shots are breathtaking. Couldn't be happier."},
         ],
     },
     {
@@ -194,7 +194,7 @@ SEED_PHOTOGRAPHERS = [
         "avg_rating": 4.5,
         "total_reviews": 38,
         "completed_sessions": 92,
-        "joined": "Feb 2022",
+        "joined": "February 2022",
         "specialties": ["Food Photography", "Lifestyle Photography"],
         "services": [
             {"id": 601, "name": "Restaurant Menu Shoot", "duration": "4 hours", "price": 760, "description": "Full menu photography session", "active": True},
@@ -206,7 +206,7 @@ SEED_PHOTOGRAPHERS = [
             "https://picsum.photos/seed/aisha3/400/300",
         ],
         "reviews": [
-            {"reviewer": "John Demo", "rating": 4, "date": "Mar 30, 2025", "text": "Great food shots for our restaurant launch campaign!"},
+            {"reviewer": "John Demo", "rating": 4, "date": "March 30, 2025", "text": "Great food shots for our restaurant launch campaign!"},
         ],
     },
 ]

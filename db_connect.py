@@ -121,42 +121,80 @@ def get_photographers(available_only=False):
                 pp.avg_rating,
                 pp.total_reviews,
                 pp.completed_sessions,
-                DATE_FORMAT(u.created_at,'%%b %%Y')                      AS joined
+                DATE_FORMAT(u.created_at,'%%M %%d, %%Y')                  AS joined
         FROM photographer_profiles pp
         JOIN users u ON u.id = pp.user_id
         {where}
         ORDER BY pp.avg_rating DESC, pp.total_reviews DESC
     """, fetch=True)
 
-    for p in (rows or []):
-        p["services"]     = get_services(p["id"])
-        p["portfolio"]    = [
-            r["image_url"] for r in (execute_query(
-                "SELECT image_url FROM portfolio_photos WHERE photographer_id=%s ORDER BY sort_order",
-                (p["id"],), fetch=True
-            ) or [])
-        ]
-        p["specialties"]  = [
-            r["label"] for r in (execute_query("""
-                SELECT sp.label
-                FROM photographer_specialties ps
-                JOIN specialties sp ON sp.id = ps.specialty_id
-                WHERE ps.photographer_id = %s
-                ORDER BY ps.is_primary DESC, sp.label
-            """, (p["id"],), fetch=True) or [])
-        ]
-        p["reviews"] = execute_query("""
-            SELECT CONCAT(u.first_name,' ',u.last_name) AS reviewer,
-                   r.rating,
-                   DATE_FORMAT(r.created_at,'%%b %%d, %%Y') AS date,
-                   r.body AS text
-            FROM reviews r
-            JOIN users u ON u.id = r.customer_id
-            WHERE r.photographer_id = %s AND r.is_visible = 1
-            ORDER BY r.created_at DESC LIMIT 8
-        """, (p["id"],), fetch=True) or []
+    if not rows:
+        return []
 
-    return rows or []
+    # Fetch all related data in 4 bulk queries instead of 4 queries per photographer
+    ids = [p["id"] for p in rows]
+    placeholders = ",".join(["%s"] * len(ids))
+
+    all_services = execute_query(f"""
+        SELECT id, photographer_id, name, COALESCE(description,'') AS description,
+               duration, price, is_active AS active, sort_order
+        FROM services
+        WHERE photographer_id IN ({placeholders}) AND is_active = 1
+        ORDER BY photographer_id, sort_order, created_at
+    """, tuple(ids), fetch=True) or []
+
+    all_photos = execute_query(f"""
+        SELECT photographer_id, image_url
+        FROM portfolio_photos
+        WHERE photographer_id IN ({placeholders})
+        ORDER BY photographer_id, sort_order
+    """, tuple(ids), fetch=True) or []
+
+    all_specialties = execute_query(f"""
+        SELECT ps.photographer_id, sp.label
+        FROM photographer_specialties ps
+        JOIN specialties sp ON sp.id = ps.specialty_id
+        WHERE ps.photographer_id IN ({placeholders})
+        ORDER BY ps.photographer_id, ps.is_primary DESC, sp.label
+    """, tuple(ids), fetch=True) or []
+
+    all_reviews = execute_query(f"""
+        SELECT r.photographer_id,
+               CONCAT(u.first_name,' ',u.last_name) AS reviewer,
+               r.rating,
+               DATE_FORMAT(r.created_at,'%%M %%d, %%Y') AS date,
+               r.body AS text
+        FROM reviews r
+        JOIN users u ON u.id = r.customer_id
+        WHERE r.photographer_id IN ({placeholders}) AND r.is_visible = 1
+        ORDER BY r.photographer_id, r.created_at DESC
+    """, tuple(ids), fetch=True) or []
+
+    # Group related data by photographer_id
+    from collections import defaultdict
+    svc_map     = defaultdict(list)
+    photo_map   = defaultdict(list)
+    spec_map    = defaultdict(list)
+    review_map  = defaultdict(list)
+
+    for s in all_services:
+        svc_map[s["photographer_id"]].append(s)
+    for ph in all_photos:
+        photo_map[ph["photographer_id"]].append(ph["image_url"])
+    for sp in all_specialties:
+        spec_map[sp["photographer_id"]].append(sp["label"])
+    for rv in all_reviews:
+        pid = rv["photographer_id"]
+        if len(review_map[pid]) < 8:
+            review_map[pid].append({k: rv[k] for k in ("reviewer", "rating", "date", "text")})
+
+    for p in rows:
+        p["services"]    = svc_map[p["id"]]
+        p["portfolio"]   = photo_map[p["id"]]
+        p["specialties"] = spec_map[p["id"]]
+        p["reviews"]     = review_map[p["id"]]
+
+    return rows
 
 
 def get_photographer(pid):
@@ -191,8 +229,8 @@ def get_customer_bookings(customer_id):
                 b.photographer_id,
                 CONCAT(u2.first_name,' ',u2.last_name) AS photographer_name,
                 s.name                                 AS service,
-                DATE_FORMAT(b.booked_date,'%%Y-%%m-%%d') AS date,
-                TIME_FORMAT(b.booked_time,'%%h:%%i %%p')  AS time,
+                DATE_FORMAT(b.booked_date,'%Y-%m-%d') AS date,
+                TIME_FORMAT(b.booked_time,'%h:%i %p')  AS time,
                 b.location, b.notes, b.status,
                 b.total_amount  AS total,
                 b.platform_fee
@@ -259,8 +297,8 @@ def get_photographer_bookings(photographer_id):
                 b.photographer_id,
                 s.name                                 AS service,
                 s.duration,
-                DATE_FORMAT(b.booked_date,'%%Y-%%m-%%d') AS date,
-                TIME_FORMAT(b.booked_time,'%%h:%%i %%p')  AS time,
+                DATE_FORMAT(b.booked_date,'%Y-%m-%d') AS date,
+                TIME_FORMAT(b.booked_time,'%h:%i %p')  AS time,
                 b.location, b.notes, b.status,
                 b.total_amount  AS total,
                 b.platform_fee,
@@ -279,6 +317,22 @@ def update_booking_status(booking_ref, new_status):
         (new_status, booking_ref), commit=True
     )
     return True
+
+
+def confirm_payment(booking_id, method):
+    import uuid as _uuid
+    ref = f"SIM-{str(_uuid.uuid4())[:8].upper()}"
+    execute_query(
+        """UPDATE payments
+           SET method=%s, gateway_ref=%s, status='succeeded', paid_at=NOW()
+           WHERE booking_id=%s""",
+        (method, ref, booking_id), commit=True
+    )
+    execute_query(
+        "UPDATE bookings SET status='upcoming' WHERE id=%s",
+        (booking_id,), commit=True
+    )
+    return ref
 
 
 # ── Photographer profile update helpers ───────────────────────

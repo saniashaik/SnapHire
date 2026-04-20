@@ -30,7 +30,7 @@ stats = {
     "upcoming":        sum(1 for b in bookings if b["status"] == "upcoming"),
     "completed":       sum(1 for b in bookings if b["status"] == "completed"),
     "pending":         sum(1 for b in bookings if b["status"] == "pending"),
-    "total_earnings":  sum(b["net_payout"] for b in bookings if b["status"] == "completed"),
+    "total_earnings":  sum(float(b["net_payout"]) for b in bookings if b["status"] == "completed"),
     "avg_rating":      p.get("avg_rating", 0),
     "total_reviews":   p.get("total_reviews", 0),
 }
@@ -102,7 +102,20 @@ for b in bookings:
         except Exception:
             pass
 
-st.bar_chart(MONTH_MAP, use_container_width=True)
+import pandas as pd
+import altair as alt
+chart_df = pd.DataFrame({"Month": list(MONTH_MAP.keys()), "Earnings": list(MONTH_MAP.values())})
+chart_df["Month"] = pd.Categorical(chart_df["Month"], categories=MONTHS, ordered=True)
+chart = (
+    alt.Chart(chart_df)
+    .mark_bar()
+    .encode(
+        x=alt.X("Month", sort=MONTHS, title="Month"),
+        y=alt.Y("Earnings", scale=alt.Scale(domainMin=0), title="Earnings ($)"),
+    )
+    .properties(height=300)
+)
+st.altair_chart(chart, use_container_width=True)
 
 st.divider()
 
@@ -118,7 +131,11 @@ if recent:
         with st.container(border=True):
             c1, c2, c3, c4 = st.columns([2, 2, 2, 1])
             c1.markdown(f"**{b['booking_ref']}**  \n👤 {b['customer_name']}")
-            c2.markdown(f"📅 {b['date']}  \n🕐 {b['time']}")
+            try:
+                _d = datetime.datetime.strptime(b["date"], "%Y-%m-%d").strftime("%B %d, %Y")
+            except Exception:
+                _d = b["date"]
+            c2.markdown(f"📅 {_d}  \n🕐 {b['time']}")
             c3.markdown(f"🎯 {b['service']}  \n📍 {b['location']}")
             c4.markdown(f"{emoji} **{b['status'].title()}**  \n💵 ${int(b['total'])}")
     if st.button("View All Bookings →"):

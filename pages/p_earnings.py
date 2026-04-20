@@ -4,6 +4,8 @@ SnapHire — Photographer Earnings Overview (Frontend Only)
 
 import streamlit as st
 import datetime
+import pandas as pd
+import altair as alt
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -44,7 +46,7 @@ for b in completed:
 total_earnings   = sum(monthly_earnings.values())
 best_month       = max(monthly_earnings, key=monthly_earnings.get)
 completed_cnt    = len(completed)
-lifetime         = sum(b["net_payout"] for b in completed)
+lifetime         = sum(float(b["net_payout"]) for b in completed)
 
 # ── Summary metrics ───────────────────────────────────────────
 col1, col2, col3, col4 = st.columns(4)
@@ -57,7 +59,18 @@ st.divider()
 
 # ── Monthly chart ─────────────────────────────────────────────
 st.subheader("Monthly Earnings — Current Year")
-st.bar_chart(monthly_earnings, use_container_width=True)
+chart_df = pd.DataFrame({"Month": list(monthly_earnings.keys()), "Earnings": list(monthly_earnings.values())})
+chart_df["Month"] = pd.Categorical(chart_df["Month"], categories=MONTHS, ordered=True)
+chart = (
+    alt.Chart(chart_df)
+    .mark_bar()
+    .encode(
+        x=alt.X("Month", sort=MONTHS, title="Month"),
+        y=alt.Y("Earnings", scale=alt.Scale(domainMin=0), title="Earnings ($)"),
+    )
+    .properties(height=300)
+)
+st.altair_chart(chart, use_container_width=True)
 
 st.divider()
 
@@ -68,33 +81,14 @@ if completed:
     for b in sorted(completed, key=lambda x: x["date"], reverse=True):
         with st.container(border=True):
             c1, c2, c3, c4, c5 = st.columns([2, 1, 1, 1, 1])
+            try:
+                _d = datetime.datetime.strptime(b["date"], "%Y-%m-%d").strftime("%B %d, %Y")
+            except Exception:
+                _d = b["date"]
             c1.markdown(f"**{b['booking_ref']}**  \n👤 {b['customer_name']}")
-            c2.markdown(f"📅 {b['date']}")
+            c2.markdown(f"📅 {_d}")
             c3.markdown(f"**{b['service']}**")
             c4.markdown(f"Gross: **${int(b['total'])}**")
             c5.markdown(f"✅ Net: **${int(b['net_payout'])}**")
 else:
     st.info("No completed sessions yet. Complete your first session to see earnings here.")
-
-# ── Revenue by service ────────────────────────────────────────
-st.divider()
-st.subheader("Revenue by Service")
-
-svc_revenue = {}
-for b in completed:
-    svc = b["service"]
-    if svc not in svc_revenue:
-        svc_revenue[svc] = {"bookings": 0, "revenue": 0}
-    svc_revenue[svc]["bookings"] += 1
-    svc_revenue[svc]["revenue"]  += int(b["net_payout"])
-
-if svc_revenue:
-    chart_data = {svc: data["revenue"] for svc, data in svc_revenue.items()}
-    st.bar_chart(chart_data, use_container_width=True)
-    for svc, data in svc_revenue.items():
-        c1, c2, c3 = st.columns(3)
-        c1.markdown(f"**{svc}**")
-        c2.metric("Bookings", data["bookings"])
-        c3.metric("Revenue",  f"${data['revenue']}")
-else:
-    st.info("No revenue data yet. Complete bookings to see your revenue breakdown.")

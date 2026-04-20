@@ -39,7 +39,7 @@ with col_back:
         st.switch_page("pages/c_browse.py")
 
 st.title(f"{'✅ ' if p['verified'] else ''}{p['name']}")
-st.caption(f"📷 {p['specialty']}  |  📍 {p['location']}  |  Member since {p['joined']}")
+st.caption(f"📷 {p['specialty']}  |  📍 {p['location']}")
 
 col1, col2, col3, col4 = st.columns(4)
 col1.metric("Rating",   f"{'⭐' * int(rating)} {rating}")
@@ -83,7 +83,7 @@ with left:
         for rv in p["reviews"]:
             with st.container(border=True):
                 stars = "⭐" * int(rv["rating"])
-                st.markdown(f"**{rv['reviewer']}** — {stars}  \n*{rv['date']}*")
+                st.markdown(f"**{rv['reviewer']}** — {stars}")
                 if rv.get("text"):
                     st.markdown(f'"{rv["text"]}"')
     else:
